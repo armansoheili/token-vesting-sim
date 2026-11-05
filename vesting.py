@@ -142,6 +142,22 @@ class VestingVault:
     def total_releasable(self, at):
         return sum(s.releasable(at) for s in self.schedules)
 
+    def total_released(self):
+        """Total tokens already released across all schedules.
+
+        >>> v = VestingVault()
+        >>> s = VestingSchedule("alice", total=1000, start=0, cliff=0,
+        ...                     duration=1000)
+        >>> v.add(s)
+        >>> v.total_released()
+        0
+        >>> s.release(500)
+        500
+        >>> v.total_released()
+        500
+        """
+        return sum(s.released for s in self.schedules)
+
     def release_all(self, at):
         """Release every schedule; returns {beneficiary: amount}."""
         out = {}
