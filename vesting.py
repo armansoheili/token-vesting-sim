@@ -99,6 +99,28 @@ class VestingSchedule:
         """Vested tokens not yet released (0 if already revoked past)."""
         return self.vested_amount(at) - self.released
 
+    def unvested_amount(self, at):
+        """Tokens not yet vested at time ``at``.
+
+        Complement of :meth:`vested_amount`: the two always sum to
+        ``total``. After revocation this stays frozen at the amount
+        that was returned to the owner.
+
+        >>> s = VestingSchedule("alice", total=1000, start=0, cliff=100,
+        ...                     duration=1000)
+        >>> s.unvested_amount(50)
+        1000
+        >>> s.unvested_amount(550)
+        500
+        >>> s.unvested_amount(1000)
+        0
+        >>> s.revoke(550)
+        500
+        >>> s.unvested_amount(2000)
+        500
+        """
+        return self.total - self.vested_amount(at)
+
     def release(self, at):
         """Release all releasable tokens; returns the amount released."""
         amount = self.releasable(at)
